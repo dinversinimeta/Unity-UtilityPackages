@@ -125,7 +125,10 @@ namespace Meta.Utilities.ViewportRenderer
                         for (var i = 0; i < 2; i++)
                         {
                             var eyeProj = AdjustProjection(projection, eyeRects[i]);
-                            XRBuiltinShaderConstants.UpdateBuiltinShaderConstants(view, eyeProj, true, i);
+                            var matrix = cameraData.xr.GetPrevViewMatrix(i);
+                            var isPreViewValid = cameraData.xr.GetPrevViewValid(i);
+                            
+                            XRBuiltinShaderConstants.UpdateBuiltinShaderConstants(view, eyeProj, true, i, isPreViewValid, matrix,true);
                         }
                         XRBuiltinShaderConstants.SetBuiltinShaderConstants(cmd);
                     }
