@@ -72,6 +72,13 @@ namespace Meta.Utilities.WatchWindow
 
             m_dataObject = new SerializedObject(m_data);
             this.Bind(m_dataObject);
+
+            RegisterCallback<GeometryChangedEvent>(OnGeometryChanged, TrickleDown.NoTrickleDown);
+        }
+
+        private void OnGeometryChanged(GeometryChangedEvent evt)
+        {
+            OnGeometryChanged();
         }
 
         private void OnSelectObjectClicked()
@@ -128,22 +135,8 @@ namespace Meta.Utilities.WatchWindow
         public void OnDisable()
         {
             m_valueContainer.onGUIHandler -= OnValueGUI;
+            UnregisterCallback<GeometryChangedEvent>(OnGeometryChanged);
         }
-
-        public override void HandleEvent(EventBase evt)
-        {
-            switch (evt)
-            {
-                case GeometryChangedEvent:
-                    OnGeometryChanged();
-                    break;
-                default:
-                    // Debug.Log(evt);
-                    base.HandleEvent(evt);
-                    break;
-            }
-        }
-
         private void OnGeometryChanged()
         {
             EditorApplication.delayCall += () =>
@@ -334,7 +327,7 @@ namespace Meta.Utilities.WatchWindow
             };
 
             var assemblies = AppDomain.CurrentDomain.GetAssemblies().
-                Where(a => !a.IsDynamic && !string.IsNullOrEmpty(a.Location));
+                Where(a => a.IsDynamic == false && string.IsNullOrEmpty(a.Location) == false);
 
             var parseOptions = new CSharpParseOptions().WithKind(SourceCodeKind.Regular);
             var codeTree = CSharpSyntaxTree.ParseText(code, parseOptions.WithKind(SourceCodeKind.Script));
