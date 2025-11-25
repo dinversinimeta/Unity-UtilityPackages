@@ -22,7 +22,7 @@
     "defineConstraints": [],
     "versionDefines": [
         {
-            "name": "com.meta.xr.sdk.interaction.ovr",
+            "name": "com.meta.xr.sdk.interaction",
             "expression": "0",
             "define": "HAS_META_INTERACTION"
         },

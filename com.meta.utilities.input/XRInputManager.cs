@@ -41,12 +41,15 @@ namespace Meta.Utilities.Input
             m_controlActions.EnableActions();
         }
 
-        protected override void OnTrackingInitialized()
+        private void Start()
         {
-            var inputTrackingDelegate = new XRInputTrackingDelegate(m_ovrCameraRig, true);
-            var inputControlDelegate = new XRInputControlDelegate(m_controlActions);
-            _inputTrackingProvider = new OvrAvatarInputTrackingDelegatedProvider(inputTrackingDelegate);
-            _inputControlProvider = new OvrAvatarInputControlDelegatedProvider(inputControlDelegate);
+#if HAS_META_AVATARS
+            if (BodyTrackingContext is not null and OvrAvatarBodyTrackingContext ovrBodyTracking)
+            {
+                ovrBodyTracking.InputTrackingDelegate = new XRInputTrackingDelegate(m_ovrCameraRig, true);
+                ovrBodyTracking.InputControlDelegate = new XRInputControlDelegate(m_controlActions);
+            }
+#endif
         }
 
         protected override void OnDestroyCalled()
@@ -83,43 +86,41 @@ namespace Meta.Utilities.Input
 
         private void DrawTrackingLocations()
         {
-            if (InputTrackingProvider == null)
+            if (BodyTrackingContext is not OvrAvatarBodyTrackingContext ovrBodyTracking)
             {
                 return;
             }
 
-            var inputTrackingState = InputTrackingProvider.State;
+            var inputTrackingState = ovrBodyTracking.InputTrackingState;
 
             var radius = 0.2f;
             Quaternion orientation;
+
+            float OuterRadius() => radius + 0.25f;
+
+            Vector3 Forward() => orientation * Vector3.forward;
 
             Handles.color = Color.blue;
             _ = Handles.RadiusHandle(Quaternion.identity, inputTrackingState.headset.position, radius);
 
             orientation = inputTrackingState.headset.orientation;
-            Handles.DrawLine((Vector3)inputTrackingState.headset.position + Forward() * radius,
-                (Vector3)inputTrackingState.headset.position + Forward() * OuterRadius());
+            Handles.DrawLine(inputTrackingState.headset.position + Forward() * radius,
+                inputTrackingState.headset.position + Forward() * OuterRadius());
 
             radius = 0.1f;
             Handles.color = Color.yellow;
             _ = Handles.RadiusHandle(Quaternion.identity, inputTrackingState.leftController.position, radius);
 
             orientation = inputTrackingState.leftController.orientation;
-            Handles.DrawLine((Vector3)inputTrackingState.leftController.position + Forward() * radius,
-                (Vector3)inputTrackingState.leftController.position + Forward() * OuterRadius());
+            Handles.DrawLine(inputTrackingState.leftController.position + Forward() * radius,
+                inputTrackingState.leftController.position + Forward() * OuterRadius());
 
             Handles.color = Color.yellow;
             _ = Handles.RadiusHandle(Quaternion.identity, inputTrackingState.rightController.position, radius);
 
             orientation = inputTrackingState.rightController.orientation;
-            Handles.DrawLine((Vector3)inputTrackingState.rightController.position + Forward() * radius,
-                (Vector3)inputTrackingState.rightController.position + Forward() * OuterRadius());
-            return;
-
-            // Helper functions in scope
-            Vector3 Forward() => orientation * Vector3.forward;
-
-            float OuterRadius() => radius + 0.25f;
+            Handles.DrawLine(inputTrackingState.rightController.position + Forward() * radius,
+                inputTrackingState.rightController.position + Forward() * OuterRadius());
         }
 
         #endregion

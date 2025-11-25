@@ -2,6 +2,8 @@
 
 #if HAS_META_INTERACTION && HAS_META_AVATARS
 
+using Meta.Utilities;
+using Meta.Utilities.Input;
 using Oculus.Interaction;
 using Oculus.Interaction.Input;
 using UnityEngine;
@@ -36,6 +38,10 @@ namespace Meta.Utilities.Input
         private MonoBehaviour m_trackingToWorldTransformer;
         private ITrackingToWorldTransformer TrackingToWorldTransformer { get; set; }
 
+        [SerializeField, Interface(typeof(IDataSource<HmdDataAsset>))]
+        private MonoBehaviour m_hmdData;
+        private IDataSource<HmdDataAsset> HmdData { get; set; }
+
         public bool ProcessLateUpdates
         {
             get => m_processLateUpdates;
@@ -64,6 +70,7 @@ namespace Meta.Utilities.Input
         {
             m_skeleton = HandSkeletonOVR.CreateSkeletonData(m_handedness);
             TrackingToWorldTransformer = m_trackingToWorldTransformer as ITrackingToWorldTransformer;
+            HmdData = m_hmdData as IDataSource<HmdDataAsset>;
             CameraRigRef = m_cameraRigRef as IOVRCameraRigRef;
 
             UpdateConfig();
@@ -74,6 +81,7 @@ namespace Meta.Utilities.Input
             this.BeginStart(ref _started, base.Start);
             Assert.IsNotNull(CameraRigRef);
             Assert.IsNotNull(TrackingToWorldTransformer);
+            Assert.IsNotNull(HmdData);
             if (m_handedness == Handedness.Left)
             {
                 Assert.IsNotNull(CameraRigRef.LeftHand);
@@ -243,6 +251,7 @@ namespace Meta.Utilities.Input
             InjectAllDataSource(updateMode, updateAfter);
             InjectHandedness(handedness);
             InjectTrackingToWorldTransformer(trackingToWorldTransformer);
+            InjectHmdData(hmdData);
             InjectBones(bones);
             InjectRootOffset(rootOffset);
             InjectRootAngleOffset(rootAngleOffset);
@@ -257,6 +266,12 @@ namespace Meta.Utilities.Input
         {
             m_trackingToWorldTransformer = trackingToWorldTransformer as MonoBehaviour;
             TrackingToWorldTransformer = trackingToWorldTransformer;
+        }
+
+        public void InjectHmdData(IDataSource<HmdDataAsset> hmdData)
+        {
+            m_hmdData = hmdData as MonoBehaviour;
+            HmdData = hmdData;
         }
 
         public void InjectBones(Transform[] bones)

@@ -2,6 +2,7 @@
 
 #if HAS_META_INTERACTION
 
+using Meta.Utilities;
 using Oculus.Interaction;
 using Oculus.Interaction.Input;
 using UnityEngine;
